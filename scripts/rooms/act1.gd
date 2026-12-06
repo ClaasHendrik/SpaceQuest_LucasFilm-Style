@@ -160,6 +160,8 @@ func _draw() -> void:
 				draw_circle(c + Vector2(3, 1.5), 9.0, Color(1, 0.15, 0.1, 0.12))
 				draw_rect(Rect2(c.x - 1, c.y, 4, 3), Color("ff3b2e"))
 				draw_rect(Rect2(c.x + 7, c.y, 4, 3), Color("ff3b2e"))
+	if id == "yard_ladder":
+		_draw_ladder(Vector2(212, 114) * 2.0, Vector2(222, 64) * 2.0)
 	if id == "tube_entrance" and not GameState.flag("ladder_taken"):
 		_draw_ladder(Vector2(242, 134) * 2.0, Vector2(262, 84) * 2.0)
 	if rat_on:
