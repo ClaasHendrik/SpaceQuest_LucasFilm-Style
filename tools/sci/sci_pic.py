@@ -33,6 +33,7 @@ class Pic:
         self.psize = 0
         self.used_pal_idx = set()
         self.rng = 1
+        self.bands = None
 
     # --- pixel plotting
     def plot(self, x, y):
@@ -197,7 +198,7 @@ def render(d):
             elif sub == 7:
                 break                                        # embedded view: not handled
             elif sub == 8:
-                i += 14
+                p.bands = list(d[i:i + 14]); i += 14
         else:
             pass                                             # stray data byte
     return p.vis, p.pri, p.ctl, p

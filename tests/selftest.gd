@@ -124,7 +124,7 @@ func run(m) -> void:
 		if t == null or t.get_width() != 320 or (t.get_height() != 144 and t.get_height() != 160):
 			missing_art += 1
 			print("   bad art for ", rid)
-		var inside: bool = m.room.no_player or Geometry2D.is_point_in_polygon(m.player.position, m.room.walk_poly)
+		var inside: bool = m.room.no_player or (m.room.walkable(m.player.position) if m.room.walk_img != null else Geometry2D.is_point_in_polygon(m.player.position, m.room.walk_poly))
 		if not inside:
 			print("   entry outside walk area: ", rid)
 			missing_art += 1

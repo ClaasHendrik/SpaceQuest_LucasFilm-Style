@@ -28,3 +28,9 @@ Roger removed from backgrounds with second screenshots (combine.py): 10 rooms do
 - Room number = picture number = text resource number (2 crash site, 3 junk field, 4 lift tower, 5 tube entrance, 6 tube,
   7 robot head, 8 yard, 10 conveyor, 11 rail tower, 12 rail west, 13 rail window, 14 cockpit, 15 dark room).
 - View 0 is Roger (side/front/back cycles); views 10, 11, 14, 15, 17 hold his action poses, deaths and the SPLAT.
+
+## Tests
+- `godot --headless --path . -- --selftest`: game logic (score 738 list, scoring, save/restore, deaths, world graph, the full Act 1 route).
+- `godot --headless --path . -- --playtest`: Act 1 smoke test of walking: every entry, every hotspot approach point (reachable, Roger on the
+  floor and not hidden behind scenery) and random floor walks, in all 13 rooms.
+- `--route` / `--clips` / `--walkdemo` record videos (see the comments in tests/shot_*.gd).

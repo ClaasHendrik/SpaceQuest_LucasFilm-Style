@@ -99,6 +99,12 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--shot-finish"):
 		_selftest = load("res://tests/shot_finish.gd").new()
 		_selftest.run(self)
+	elif OS.get_cmdline_user_args().has("--route"):
+		_selftest = load("res://tests/shot_route.gd").new()
+		_selftest.run(self)
+	elif OS.get_cmdline_user_args().has("--playtest"):
+		_selftest = load("res://tests/playtest.gd").new()
+		_selftest.run(self)
 	elif OS.get_cmdline_user_args().has("--walkdemo"):
 		_selftest = load("res://tests/shot_walk.gd").new()
 		_selftest.run(self)
@@ -329,7 +335,7 @@ func change_room(room_id: String, entry = "start") -> void:
 		p = room.entries.get(entry, room.entries.values()[0])
 	player.visible = not room.no_player
 	if room.get("walk_img") != null:
-		p = room.clamp_to_walk(p)
+		p = room.visible_spot(p)
 	player.position = p
 	player.walk_target = p
 	player.walking = false
@@ -346,7 +352,7 @@ func walk_to(pos: Vector2) -> void:
 	_walk_token += 1
 	var tok := _walk_token
 	player.fast = fast
-	player.speed = 130.0 * (30.0 if fast else 1.0)
+	player.speed = 130.0 * (walk_mult if walk_mult > 0.0 else (30.0 if fast else 1.0))
 	for pt in room.find_path(player.position, pos):
 		player.walk_target = pt
 		player.walking = true
@@ -380,6 +386,8 @@ func play_cutscene(frames: Array) -> void:
 
 # --- speech, score, death -----------------------------------------------------
 var _say_token := 0
+var say_override := -1.0    # test recordings: how long each message stays up
+var walk_mult := -1.0       # test recordings: walking speed factor
 
 
 func say(text: String, col := Color("ffff55")) -> void:
@@ -388,6 +396,8 @@ func say(text: String, col := Color("ffff55")) -> void:
 	message.visible = true
 	_say_skip = false
 	var dur := 0.03 if fast else maxf(1.5, text.length() * 0.05)
+	if say_override >= 0.0:
+		dur = say_override
 	var t := 0.0
 	var tok := (_say_token + 1)
 	_say_token = tok
@@ -624,7 +634,7 @@ func _run_hotspot(v: String, hid: String, other: Dictionary) -> void:
 		return
 	var verbs: Dictionary = hs["verbs"]
 	if not room.no_player:
-		await walk_to(hs.get("approach", (hs["rect"] as Rect2).get_center()))
+		await walk_to(room.visible_spot(hs.get("approach", (hs["rect"] as Rect2).get_center())))
 	if v == "Walk to" and not verbs.has("Walk to"):
 		return
 	if v == "Pick up" and not fast and not room.no_player and player.visible:

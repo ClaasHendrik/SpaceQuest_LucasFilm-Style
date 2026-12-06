@@ -15,6 +15,7 @@ var hotspots: Array = []
 var entries: Dictionary = {}
 var walk_img: Image = null          # <bg>_walk.png (from the original control layer): white = walkable
 var pri_tex: Texture2D = null       # <bg>_pri.png (from the original priority layer): grey = priority * 16
+var pri_img: Image = null
 var _astar: AStarGrid2D = null
 const CELL := 4                     # path grid cell in stage pixels (2 art pixels)
 
@@ -101,7 +102,8 @@ func clamp_to_walk(p: Vector2) -> Vector2:
 # ---------------------------------------------------------------- walk mask, paths and depth (original control / priority layers)
 func load_maps() -> void:
 	walk_img = _load_image("res://assets/backgrounds/%s_walk.png" % bg)
-	pri_tex = Art.tex("res://assets/backgrounds/%s_pri.png" % bg)
+	pri_tex = Art.tex("res://assets/backgrounds/%s_pri.png" % bg) if FileAccess.file_exists("res://assets/backgrounds/%s_pri.png" % bg) else null
+	pri_img = _load_image("res://assets/backgrounds/%s_pri.png" % bg)
 	if walk_img == null:
 		return
 	_astar = AStarGrid2D.new()
@@ -116,6 +118,8 @@ func load_maps() -> void:
 
 
 func _load_image(path: String) -> Image:
+	if not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
+		return null
 	if ResourceLoader.exists(path):
 		var t = load(path)
 		return (t as Texture2D).get_image() if t != null else null
@@ -215,3 +219,42 @@ void fragment() {
 static func priority_for(y: float) -> float:
 	var y190 := y / 2.0 * 190.0 / 160.0
 	return float(clampi(int((y190 - 42.0) * 14.0 / 148.0) + 1, 1, 14))
+
+
+# Share of Roger's sprite that would be hidden behind scenery if his feet were at this stage position.
+func hidden_fraction(feet: Vector2) -> float:
+	if pri_img == null:
+		return 0.0
+	var band := priority_for(feet.y)
+	var cx := int(feet.x / 2.0)
+	var cy := int(feet.y / 2.0)
+	var n := 0
+	var hid := 0
+	for y in range(cy - 15, cy + 1):
+		for x in range(cx - 4, cx + 4):
+			if x < 0 or y < 0 or x > 319 or y > 159:
+				continue
+			n += 1
+			var pr := int(round(pri_img.get_pixel(x, y).r * 255.0 / 16.0))
+			if pr > band and pr > 0 and pr < 15:
+				hid += 1
+	return float(hid) / maxf(n, 1.0)
+
+
+# A place to stand close to p (stage px) where Roger is on the floor and not swallowed by scenery: used for entry and approach points.
+func visible_spot(p: Vector2) -> Vector2:
+	if walk_img == null:
+		return p
+	var q := clamp_to_walk(p)
+	if hidden_fraction(q) <= 0.2:
+		return q
+	var r := 4.0
+	while r < 200.0:
+		var steps := int(TAU * r / 4.0) + 1
+		for i in steps:
+			var a := TAU * i / steps
+			var c := q + Vector2(cos(a), sin(a) * 0.6) * r
+			if c.x >= 0 and c.x < 640 and c.y >= 0 and c.y < 320 and walkable(c) and hidden_fraction(c) <= 0.15:
+				return c
+		r += 4.0
+	return q
