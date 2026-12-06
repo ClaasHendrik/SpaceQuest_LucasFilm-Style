@@ -99,6 +99,9 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--shot-finish"):
 		_selftest = load("res://tests/shot_finish.gd").new()
 		_selftest.run(self)
+	elif OS.get_cmdline_user_args().has("--deaths"):
+		_selftest = load("res://tests/shot_deaths.gd").new()
+		_selftest.run(self)
 	elif OS.get_cmdline_user_args().has("--route"):
 		_selftest = load("res://tests/shot_route.gd").new()
 		_selftest.run(self)
@@ -334,6 +337,9 @@ func change_room(room_id: String, entry = "start") -> void:
 	else:
 		p = room.entries.get(entry, room.entries.values()[0])
 	player.visible = not room.no_player
+	player.hide_body = false
+	player.fx = ""
+	player.mode = ""
 	if room.get("walk_img") != null:
 		p = room.visible_spot(p)
 	player.position = p
@@ -683,3 +689,14 @@ func _default_text(v: String, name: String) -> String:
 func _process(_delta: float) -> void:
 	if fg != null and fg.material != null and room != null:
 		(fg.material as ShaderMaterial).set_shader_parameter("roger_pri", room.priority_for(player.position.y))
+
+
+# A short screen shake (death impacts).
+func shake(secs: float, amount := 6.0) -> void:
+	var t := 0.0
+	var dur := 0.02 if fast else secs
+	while t < dur:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		stage.position = STAGE_POS + Vector2(randf_range(-amount, amount), randf_range(-amount, amount)) * (1.0 - t / dur)
+	stage.position = STAGE_POS

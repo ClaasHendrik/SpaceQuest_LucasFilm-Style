@@ -117,8 +117,16 @@ func _eye(m, _o) -> void:
 	m.change_room("yard", "eye")
 
 
+func _fall_death(m) -> void:
+	m.player.face("front")
+	await m.player.tumble(300.0)
+	m.player.position.y = 300.0
+	m.shake(0.5)
+	await m.player.play_fx("splat", 1.6)
+
+
 func _chasm(m, _o) -> void:
-	await m.player.fall(300.0)
+	await _fall_death(m)
 	await m.die("Deceleration Trauma", "You step off the edge of the world and take the long way down.\nIt is very quiet, for a while. Then it is not, and then it is again.")
 
 
@@ -278,7 +286,7 @@ func walk_request(m, pos: Vector2) -> bool:
 		return true
 	if id == "rail_west" or id == "rail_window" or id == "rail_tower":
 		if pos.y > 2.0 * 118.0:
-			await m.player.fall(260.0)
+			await _fall_death(m)
 			await m.die("Deceleration Trauma", "You step off the rail. The floor, far below, has been looking forward to this since the freighter was built.")
 			return true
 	return false
@@ -413,8 +421,7 @@ func _shredder(m) -> void:
 		shred = 1.0
 		m.player.face("side")
 		await m.walk_to(Vector2(356.0, 262.0))
-		m.player.visible = false
-		await m.get_tree().create_timer(0.7).timeout
+		await m.player.play_fx("shred", 1.8)
 		await m.die("It Slices, It Dices...", "The shredder arrives with the punctuality of a bureaucrat and the warmth of a sales rep.\nRoger, afterwards, is considerably more compact and considerably less of a problem.")
 
 
@@ -466,4 +473,10 @@ func _rats(m) -> void:
 			m.say("The breathing has stopped. That is worse.")
 	if m.room == self and not m.dead:
 		await _rat_run(m, m.player.position.y, 640.0, m.player.position.x + 26.0, 1.2)
+		await m.player.play_fx("brawl", 2.2)
+		rat_on = true
+		rat_pos = Vector2(m.player.position.x, m.player.position.y)
+		rat_dir = -1.0
+		queue_redraw()
+		await m.get_tree().create_timer(0.05 if m.fast else 1.0).timeout
 		await m.die("Rats!", "The rat reaches you first. It is large, patient and has been waiting a very long time for someone exactly this unlucky.")
