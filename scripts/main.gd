@@ -66,6 +66,7 @@ var dead := false
 var fast := false
 var room
 var player
+var fg: Sprite2D = null     # depth overlay: the parts of the picture in front of Roger
 var stage: Control
 var sentence: Label
 var message: Label
@@ -97,6 +98,9 @@ func _ready() -> void:
 	_refresh_inventory()
 	if OS.get_cmdline_user_args().has("--shot-finish"):
 		_selftest = load("res://tests/shot_finish.gd").new()
+		_selftest.run(self)
+	elif OS.get_cmdline_user_args().has("--walkdemo"):
+		_selftest = load("res://tests/shot_walk.gd").new()
 		_selftest.run(self)
 	elif OS.get_cmdline_user_args().has("--clips"):
 		_selftest = load("res://tests/shot_clips.gd").new()
@@ -311,6 +315,12 @@ func change_room(room_id: String, entry = "start") -> void:
 		room.setup(room_id)
 	stage.add_child(room)
 	stage.move_child(room, 0)
+	if fg != null:
+		fg.queue_free()
+		fg = null
+	fg = room.make_fg() if room.has_method("make_fg") else null
+	if fg != null:
+		stage.add_child(fg)
 	GameState.current_room = room_id
 	var p: Vector2
 	if typeof(entry) == TYPE_VECTOR2:
@@ -318,6 +328,8 @@ func change_room(room_id: String, entry = "start") -> void:
 	else:
 		p = room.entries.get(entry, room.entries.values()[0])
 	player.visible = not room.no_player
+	if room.get("walk_img") != null:
+		p = room.clamp_to_walk(p)
 	player.position = p
 	player.walk_target = p
 	player.walking = false
@@ -335,10 +347,13 @@ func walk_to(pos: Vector2) -> void:
 	var tok := _walk_token
 	player.fast = fast
 	player.speed = 130.0 * (30.0 if fast else 1.0)
-	player.walk_target = room.clamp_to_walk(pos)
-	player.walking = true
-	while player.walking and tok == _walk_token:
-		await get_tree().process_frame
+	for pt in room.find_path(player.position, pos):
+		player.walk_target = pt
+		player.walking = true
+		while player.walking and tok == _walk_token:
+			await get_tree().process_frame
+		if tok != _walk_token:
+			return
 
 
 # A cutscene: a list of [picture, seconds, text] shown over the picture area (pictures are res://assets/backgrounds/<name>.png).
@@ -653,3 +668,8 @@ func _default_text(v: String, name: String) -> String:
 		return "That's the %s. Nothing more, nothing less." % name
 	var opts: Array = DEFAULTS.get(v, ["Nothing happens."])
 	return opts[randi() % opts.size()]
+
+
+func _process(_delta: float) -> void:
+	if fg != null and fg.material != null and room != null:
+		(fg.material as ShaderMaterial).set_shader_parameter("roger_pri", room.priority_for(player.position.y))

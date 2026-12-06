@@ -28,6 +28,7 @@ func setup(room_id: String) -> void:
 	bg = d["bg"]
 	no_player = d["no_player"]
 	walk_poly = PP(d["walk"])
+	load_maps()
 	for k in d["entries"]:
 		entries[k] = P(d["entries"][k][0], d["entries"][k][1])
 	for h in d["hotspots"]:
