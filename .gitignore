@@ -4,3 +4,4 @@ build/
 tools/paint/ref/
 __pycache__/
 *.pyc
+tools/sci/__pycache__/
