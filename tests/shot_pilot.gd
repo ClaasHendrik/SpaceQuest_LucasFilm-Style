@@ -18,7 +18,7 @@ func _talk(m, text: String) -> void:
 func run(m) -> void:
 	m.fast = true
 	await m.get_tree().create_timer(0.3).timeout
-	m.change_room("escape_pod", "start")
+	m.change_room("crash_site", "start")
 	m.player.position = Vector2(300, 250)
 	m.player.walk_target = m.player.position
 	m._update_sentence("wall locker")

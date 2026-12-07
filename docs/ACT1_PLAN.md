@@ -6,7 +6,7 @@ Items marked (?) are my reading of the screens and should be corrected by playte
 ## Rooms (art = restyled original screen)
 | Id | Original screen | Role |
 |---|---|---|
-| escape_pod | none (kept from the script; the original starts in the crash site) | opening: locker with the manual, hatch out |
+| escape_pod | removed: the original starts at the crash site, pod sealed (pod hotspot says so) |
 | crash_site | s014 | start; small object on the ground, wrecked pod, console |
 | tube_entrance | s025 | arches leading into the tube; the portable ladder lies here (?) |
 | wire_tube | s026 | tube with hanging wires (wire +5); the rat steals what you carry |

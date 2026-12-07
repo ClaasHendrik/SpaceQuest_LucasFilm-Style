@@ -24,7 +24,7 @@ GROUND = [[14, 112], [304, 112], [316, 152], [4, 152]]
 
 room("crash_site", "Crash site", [[40, 112], [292, 112], [316, 152], [6, 152]],
      {"start": [140, 128], "pod": [120, 126], "east": [292, 128], "north": [150, 134]}, [
-    hs("pod", "your escape pod", [95, 55, 72, 52], "Your escape pod, lying in the junk like a very expensive mistake. It got you here, and that is the whole review.", [128, 122], exit=("escape_pod", "hatch")),
+    hs("pod", "your escape pod", [95, 55, 72, 52], "Your escape pod, lying in the junk like a very expensive mistake. It got you here, and that is the whole review.", [128, 122]),
     hs("object", "small object", [170, 128, 26, 14], "A small object lies on the ground. It is not yours, it is not important, and you are already planning to remember where it is.", [183, 140]),
     hs("barrel", "red barrel", [0, 70, 92, 50], "A big red drum, lying on its side and rusting with the dignity of something that was once in charge of something.", [96, 126]),
     hs("console", "control stick", [193, 92, 66, 50], "A control stick on a broken pedestal. Whatever it controlled has stopped answering.", [226, 142]),

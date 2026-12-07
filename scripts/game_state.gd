@@ -14,7 +14,7 @@ var inventory: Array = []
 var awarded: Dictionary = {}
 var score: int = 0
 var max_score: int = 0
-var current_room: String = "escape_pod"
+var current_room: String = "crash_site"
 var player_pos: Vector2 = Vector2(300, 225)
 var points: Dictionary = {}
 var items: Dictionary = {}
@@ -41,7 +41,7 @@ func reset() -> void:
 	inventory = []
 	awarded = {}
 	score = 0
-	current_room = "escape_pod"
+	current_room = "crash_site"
 	player_pos = Vector2(300, 225)
 	inventory_changed.emit()
 	score_changed.emit(score)
@@ -101,7 +101,7 @@ func deserialize(d: Dictionary) -> void:
 	inventory = d.get("inventory", [])
 	awarded = d.get("awarded", {})
 	score = int(d.get("score", 0))
-	current_room = d.get("room", "escape_pod")
+	current_room = d.get("room", "crash_site")
 	var pp = d.get("player_pos", [300, 225])
 	player_pos = Vector2(pp[0], pp[1])
 	inventory_changed.emit()

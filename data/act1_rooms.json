@@ -55,11 +55,7 @@
     "approach": [
      128,
      122
-    ],
-    "exit": {
-     "room": "escape_pod",
-     "entry": "hatch"
-    }
+    ]
    },
    {
     "id": "object",

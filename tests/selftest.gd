@@ -22,17 +22,11 @@ func run(m) -> void:
 	check(GameState.max_score == 738, "point list sums to 738 (got %d)" % GameState.max_score)
 	check(GameState.points.size() == 40, "40 score events")
 
-	print("--- escape pod")
-	m.change_room("escape_pod", "start")
-	check(m.room.id == "escape_pod", "starts in the escape pod")
-	await m.act("Open", "hotspot", "locker")
-	check(GameState.flag("locker_open"), "locker opens")
-	await m.act("Pick up", "hotspot", "manual")
-	check(GameState.has_item("manual"), "pod manual in inventory")
-	await m.act("Look at", "item", "manual")
-	check(not m.busy, "reading the manual completes")
-	await m.act("Open", "hotspot", "hatch")
-	check(m.room.id == "crash_site", "hatch leads to the crash site")
+	print("--- crash site start")
+	m.change_room("crash_site", "start")
+	check(m.room.id == "crash_site", "starts at the crash site")
+	await m.act("Open", "hotspot", "pod")
+	check(m.room.id == "crash_site" and not m.busy, "the pod stays sealed")
 
 	print("--- scoring")
 	m.change_room("wire_tube", "west")
@@ -72,11 +66,11 @@ func run(m) -> void:
 	for path in ["res://data/rooms.json", "res://data/act1_rooms.json"]:
 		var f := FileAccess.open(path, FileAccess.READ)
 		data.append_array(JSON.parse_string(f.get_as_text()))
-	var ids := {"escape_pod": true}
+	var ids := {}
 	for r in data:
 		ids[r["id"]] = true
 	check(m.room_ids.size() == ids.size(), "room list covers all %d rooms" % ids.size())
-	var graph := {"escape_pod": ["crash_site"]}
+	var graph := {}
 	var bad_exits := 0
 	var bad_rects := 0
 	for r in data:
@@ -103,8 +97,8 @@ func run(m) -> void:
 	for d in ["landing_strip", "monolith_exterior", "ortega_crater", "pestulon_exterior"]:
 		graph["cockpit"].append(d)   # reached through the navigation computer and launch lever
 	graph["yard"].append("yard_ladder")
-	var seen := {"escape_pod": true}
-	var queue := ["escape_pod"]
+	var seen := {"crash_site": true}
+	var queue := ["crash_site"]
 	while not queue.is_empty():
 		var cur: String = queue.pop_front()
 		for nxt in graph.get(cur, []):
@@ -131,8 +125,8 @@ func run(m) -> void:
 	check(missing_art == 0, "every room loads 320x144 or 320x160 art and starts Roger on walkable ground")
 
 	print("--- interface")
-	m.change_room("escape_pod", "start")
-	check(not m.verb_enabled("Talk to") and not m.verb_enabled("Travel"), "Talk to and Travel are greyed out in the escape pod")
+	m.change_room("crash_site", "start")
+	check(not m.verb_enabled("Talk to") and not m.verb_enabled("Travel"), "Talk to and Travel are greyed out at the crash site")
 	check(m.verb_buttons["Talk to"].disabled, "the greyed verb buttons are disabled")
 	m.change_room("cockpit", "start")
 	check(m.verb_enabled("Travel"), "Travel is active in the cockpit")
@@ -167,10 +161,6 @@ func _act1(m) -> void:
 	print("--- Act 1 playthrough (original layout)")
 	m._on_restart()
 	var at := func(room_id: String): check(m.room.id == room_id, "now in " + room_id)
-	# the pod: the manual, then out through the hatch
-	await m.act("Open", "hotspot", "locker")
-	await m.act("Pick up", "hotspot", "manual")
-	await m.act("Open", "hotspot", "hatch")
 	at.call("crash_site")
 	# east, into the tube: the wire
 	await m.act("Walk to", "hotspot", "e")

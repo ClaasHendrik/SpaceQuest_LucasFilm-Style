@@ -15,7 +15,6 @@ const CONTEXT_VERBS := ["Talk to", "Travel"]          # greyed out unless someth
 const TWO_STEP := {"Use": "with", "Give": "to"}
 const ACT1 := "res://scripts/rooms/act1.gd"
 const ROOMS := {
-	"escape_pod": "res://scripts/rooms/escape_pod.gd",
 	"nav_screen": "res://scripts/rooms/nav_screen.gd",
 	"cockpit": "res://scripts/rooms/cockpit.gd",
 	"crash_site": ACT1, "tube_entrance": ACT1, "wire_tube": ACT1, "robot_head": ACT1, "yard": ACT1, "yard_ladder": ACT1,
@@ -132,7 +131,7 @@ func _ready() -> void:
 
 
 func _load_room_ids() -> void:
-	room_ids = ["escape_pod"]
+	room_ids = []
 	for path in ["res://data/act1_rooms.json", "res://data/rooms.json"]:
 		var f := FileAccess.open(path, FileAccess.READ)
 		for r in JSON.parse_string(f.get_as_text()):
@@ -517,7 +516,7 @@ func _on_restart() -> void:
 	dead = false
 	busy = false
 	_close_overlay()
-	change_room("escape_pod", "start")
+	change_room("crash_site", "start")
 	_refresh_inventory()
 
 

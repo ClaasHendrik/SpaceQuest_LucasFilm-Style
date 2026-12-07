@@ -14,9 +14,5 @@
   "buckazoids": {
     "name": "buckazoids",
     "look": "350 buckazoids. The galaxy's currency, and the only sort of friend a janitor can afford."
-  },
-  "manual": {
-    "name": "pod manual",
-    "look": "The Escape Pod Owner's Manual, 3rd edition, 'Now With Fewer Warnings'. Section 4, 'Starting a Ship': engines first. Radar before takeoff, always (see Section 9, 'Walls'). Front shields before you fire at anything, ever. The manufacturer accepts no liability for the contents of Section 9."
   }
 }

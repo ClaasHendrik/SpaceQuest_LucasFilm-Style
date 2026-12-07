@@ -19,12 +19,9 @@ func run(m) -> void:
 	m.fast = true
 	await m.get_tree().create_timer(0.3).timeout
 	GameState.reset()
-	# 0. the pod, with the locker open
-	m.change_room("escape_pod", "start")
-	await m.act("Open", "hotspot", "locker")
+	# 0. the crash site, pod sealed
+	m.change_room("crash_site", "start")
 	m.message.visible = false
-	m.verb = "Pick up"
-	m._update_sentence("pod manual")
 	await _save(m, "0_pod")
 	# 1. the conveyor, with the crusher's warning
 	m.change_room("conveyor", "start")

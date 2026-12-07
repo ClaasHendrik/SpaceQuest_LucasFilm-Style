@@ -19,6 +19,7 @@ func setup(room_id: String) -> void:
 	super.setup(room_id)
 	match room_id:
 		"crash_site":
+			on_verbs("pod", ["Open", "Push", "Pull", "Use", "Walk to"], func(m, _o): await m.say("You check again. The hatch IS closed. It was closed the last time too, and the time before that. It has a very consistent personality."))
 			on_verbs("object", ["Pick up", "Pull"], _object_pick)
 			on_verbs("console", ["Use", "Push", "Pull"], func(m, _o): await m.say("You waggle the stick. Nothing waggles back. It was never connected to anything, and it is very honest about it."))
 			on_verbs("barrel", ["Open", "Push", "Pull"], func(m, _o): await m.say("You push the barrel. It rolls half a turn and returns, like a cat that wants you to know it could leave."))
